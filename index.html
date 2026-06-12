@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Bitacora de Evidencias</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+
+  <!-- ====== ENCABEZADO ====== -->
+  <header>
+    <div class="logo-box">Logo</div>
+    <h1>Sistema de Bitacora de Evidencias</h1>
+  </header>
+
+  <!-- ====== CONTENEDOR PRINCIPAL ====== -->
+  <div class="contenedor-principal">
+
+    <!-- ====== MENU LATERAL ====== -->
+    <nav class="panel-menu">
+      <div class="menu-titulo">Menu</div>
+
+      <div class="menu-principal">Estudiantes</div>
+      <div class="submenu abierto">
+        <div class="submenu-item" id="menu-gestion">— Gestion de Evidencias</div>
+        <div class="submenu-item" id="menu-notificaciones">— Notificaciones <span class="badge-notif" id="badge-notif"></span></div>
+      </div>
+
+      <div class="menu-principal">Tutores Academicos</div>
+      <div class="submenu">
+        <div class="submenu-item" id="menu-subir">— Subir Preguntas</div>
+        <div class="submenu-item" id="menu-revisar">— Revisar Evidencias</div>
+        <div class="submenu-item" id="menu-informes">— Informes</div>
+      </div>
+
+      <div class="menu-principal">Asesores Pedagogicos</div>
+      <div class="submenu">
+        <div class="submenu-item" id="menu-observaciones">— Observaciones</div>
+      </div>
+
+      <hr class="separador-menu" />
+      <button class="btn-salir-menu" id="btn-salir">Salir</button>
+    </nav>
+
+    <!-- ====== AREA DE CONTENIDO ====== -->
+    <div class="panel-contenido-wrapper">
+
+      <!-- Panel de bienvenida -->
+      <div class="panel-contenido" id="bienvenida">
+        <span>Seleccione una opcion del menu para comenzar.</span>
+      </div>
+
+      <!-- ====== PANEL GESTION DE EVIDENCIAS ====== -->
+      <div class="panel-contenido" id="panel-gestion">
+
+        <div class="panel-titulo">Estudiantes &rsaquo; Gestion de Evidencias</div>
+
+        <!-- Combo selector de evidencias existentes -->
+        <div>
+          <div class="subtitulo">Evidencias / Bitacoras</div>
+          <div class="fila-combo-superior">
+            <div class="combo-evidencias-wrap">
+              <select id="combo-evidencias">
+                <option value="">-- Seleccionar --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de datos -->
+        <div class="formulario-campos">
+          <label for="combo-tipo">Tipo</label>
+          <select id="combo-tipo">
+            <option value="">-- Seleccione tipo --</option>
+            <option value="Informe">Informe</option>
+            <option value="Trabajo Practico">Trabajo Practico</option>
+            <option value="Proyecto">Proyecto</option>
+            <option value="Examen">Examen</option>
+            <option value="Tarea">Tarea</option>
+            <option value="Otro">Otro</option>
+          </select>
+
+          <label for="txt-nombre">Nombre Evidencia</label>
+          <input type="text" id="txt-nombre" placeholder="Nombre de la evidencia" maxlength="120" />
+
+          <label for="txt-descripcion">Descripcion</label>
+          <textarea id="txt-descripcion" placeholder="Descripcion de la evidencia"></textarea>
+
+          <label for="txt-fecha">Fecha de Carga</label>
+          <input type="text" id="txt-fecha" disabled placeholder="dd/mm/aaaa" style="max-width:120px;" />
+
+          <label>Archivo</label>
+          <div class="fila-archivo">
+            <button class="btn btn-accion" id="btn-cargar">Cargar Evidencia</button>
+            <span class="lbl-archivo" id="lbl-archivo">Sin archivo seleccionado</span>
+            <input type="file" id="file-input" accept=".pdf,.doc,.docx,.xls,.xlsx" style="display:none;" />
+          </div>
+        </div>
+
+        <!-- Tabla de evidencias -->
+        <div class="tabla-wrap">
+          <table class="tabla-evidencias">
+            <thead>
+              <tr>
+                <th>Id Evidencia</th>
+                <th>Nom. Evidencia</th>
+                <th>Tipo</th>
+                <th>Fecha de Carga</th>
+                <th>Descripcion</th>
+                <th>Archivo</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body">
+              <tr><td colspan="6" class="sin-datos">Sin registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Barra de botones -->
+        <div class="barra-botones">
+          <button class="btn" id="btn-cancelar">Cancelar</button>
+          <button class="btn btn-accion" id="btn-nueva">Nueva Evidencia</button>
+          <button class="btn btn-accion" id="btn-modificar">Modificar</button>
+          <button class="btn btn-peligro" id="btn-eliminar">Eliminar</button>
+          <button class="btn btn-accion" id="btn-aceptar">Aceptar</button>
+          <span class="msg-estado" id="msg-estado"></span>
+        </div>
+
+      </div><!-- /panel-gestion -->
+
+      <!-- ====== PANEL NOTIFICACIONES ====== -->
+      <div class="panel-contenido" id="panel-notificaciones">
+
+        <div class="panel-titulo">Estudiantes &rsaquo; Notificaciones</div>
+
+        <div class="barra-botones">
+          <button class="btn btn-accion" id="btn-marcar-todas">Marcar todas como leidas</button>
+          <span class="msg-estado" id="notif-contador"></span>
+        </div>
+
+        <div class="lista-notificaciones" id="lista-notificaciones"></div>
+
+      </div><!-- /panel-notificaciones -->
+
+      <!-- ====== PANEL SUBIR PREGUNTAS ====== -->
+      <div class="panel-contenido" id="panel-subir">
+
+        <div class="panel-titulo">Tutores Academicos &rsaquo; Subir Preguntas</div>
+
+        <div class="formulario-campos">
+          <label for="preg-asignatura">Asignatura</label>
+          <input type="text" id="preg-asignatura" placeholder="Nombre de la asignatura" />
+
+          <label for="preg-enunciado">Enunciado</label>
+          <textarea id="preg-enunciado" placeholder="Escriba la pregunta"></textarea>
+
+          <label for="preg-fecha-limite">Fecha Limite</label>
+          <input type="date" id="preg-fecha-limite" style="max-width:160px;" />
+
+          <label for="preg-tutor">Tutor</label>
+          <input type="text" id="preg-tutor" placeholder="Nombre del tutor" />
+        </div>
+
+        <div class="barra-botones">
+          <button class="btn btn-accion" id="btn-publicar-pregunta">Publicar Pregunta</button>
+          <span class="msg-estado" id="preg-msg-estado"></span>
+        </div>
+
+        <div class="subtitulo">Preguntas Publicadas</div>
+        <div class="tabla-wrap">
+          <table class="tabla-evidencias">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Fecha</th>
+                <th>Asignatura</th>
+                <th>Enunciado</th>
+                <th>Fecha Limite</th>
+                <th>Tutor</th>
+              </tr>
+            </thead>
+            <tbody id="preg-tabla-body">
+              <tr><td colspan="6" class="sin-datos">Sin registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /panel-subir -->
+
+      <!-- ====== PANEL REVISAR EVIDENCIAS ====== -->
+      <div class="panel-contenido" id="panel-revisar">
+
+        <div class="panel-titulo">Tutores Academicos &rsaquo; Revisar Evidencias</div>
+
+        <div class="subtitulo">Evidencias Cargadas por Estudiantes</div>
+        <div class="tabla-wrap" style="max-height:150px;">
+          <table class="tabla-evidencias">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Nom. Evidencia</th>
+                <th>Tipo</th>
+                <th>Fecha de Carga</th>
+                <th>Archivo</th>
+              </tr>
+            </thead>
+            <tbody id="rev-tabla-evidencias-body">
+              <tr><td colspan="5" class="sin-datos">Sin evidencias registradas</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="formulario-campos">
+          <label for="rev-evidencia">Evidencia Seleccionada</label>
+          <input type="text" id="rev-evidencia" disabled placeholder="Seleccione una evidencia de la tabla" />
+
+          <label for="rev-tutor">Tutor</label>
+          <input type="text" id="rev-tutor" placeholder="Nombre del tutor" />
+
+          <label for="rev-estado">Estado</label>
+          <select id="rev-estado">
+            <option value="">-- Seleccione estado --</option>
+            <option value="Aprobada">Aprobada</option>
+            <option value="Con observaciones">Con observaciones</option>
+            <option value="Rechazada">Rechazada</option>
+          </select>
+
+          <label for="rev-comentario">Comentario</label>
+          <textarea id="rev-comentario" placeholder="Comentario de la revision"></textarea>
+        </div>
+
+        <div class="barra-botones">
+          <button class="btn btn-accion" id="btn-registrar-revision">Registrar Revision</button>
+          <span class="msg-estado" id="rev-msg-estado"></span>
+        </div>
+
+        <div class="subtitulo">Historial de Revisiones</div>
+        <div class="tabla-wrap">
+          <table class="tabla-evidencias">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Fecha</th>
+                <th>Evidencia</th>
+                <th>Tutor</th>
+                <th>Estado</th>
+                <th>Comentario</th>
+              </tr>
+            </thead>
+            <tbody id="rev-tabla-body">
+              <tr><td colspan="6" class="sin-datos">Sin registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /panel-revisar -->
+
+      <!-- ====== PANEL INFORMES ====== -->
+      <div class="panel-contenido" id="panel-informes">
+
+        <div class="panel-titulo">Tutores Academicos &rsaquo; Informes</div>
+
+        <div class="barra-botones">
+          <button class="btn btn-accion" id="btn-actualizar-informe">Actualizar Informe</button>
+        </div>
+
+        <div class="tarjetas-informe" id="tarjetas-informe"></div>
+
+      </div><!-- /panel-informes -->
+
+      <!-- ====== PANEL OBSERVACIONES ====== -->
+      <div class="panel-contenido" id="panel-observaciones">
+
+        <div class="panel-titulo">Asesores Pedagogicos &rsaquo; Observaciones</div>
+
+        <div class="formulario-campos">
+          <label for="obs-asesor">Asesor</label>
+          <input type="text" id="obs-asesor" placeholder="Nombre del asesor" />
+
+          <label for="obs-alumno">Estudiante</label>
+          <input type="text" id="obs-alumno" placeholder="Nombre del estudiante" />
+
+          <label for="obs-mensaje">Observacion</label>
+          <textarea id="obs-mensaje" placeholder="Describa la observacion"></textarea>
+        </div>
+
+        <div class="barra-botones">
+          <button class="btn btn-accion" id="btn-registrar-observacion">Registrar Observacion</button>
+          <span class="msg-estado" id="obs-msg-estado"></span>
+        </div>
+
+        <div class="subtitulo">Historial de Observaciones</div>
+        <div class="tabla-wrap">
+          <table class="tabla-evidencias">
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Fecha</th>
+                <th>Asesor</th>
+                <th>Estudiante</th>
+                <th>Observacion</th>
+              </tr>
+            </thead>
+            <tbody id="obs-tabla-body">
+              <tr><td colspan="5" class="sin-datos">Sin registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /panel-observaciones -->
+
+    </div><!-- /panel-contenido-wrapper -->
+  </div><!-- /contenedor-principal -->
+
+  <!-- ====== MODAL CONFIRMACION SALIDA ====== -->
+  <div class="modal-overlay" id="modal-salida">
+    <div class="modal-caja">
+      <p>Desea Salir del sistema..?</p>
+      <div class="modal-botones">
+        <button class="btn btn-peligro" id="btn-si">Si</button>
+        <button class="btn" id="btn-no">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== CARGA DE CAPAS (orden: datos → logica → presentacion) ====== -->
+
+  <!-- Capa de Datos -->
+  <script src="js/datos/EvidenciaRepositorio.js"></script>
+  <script src="js/datos/Notificacion.js"></script>
+  <script src="js/datos/NotificacionRepositorio.js"></script>
+  <script src="js/datos/ObservacionRepositorio.js"></script>
+  <script src="js/datos/RevisionRepositorio.js"></script>
+  <script src="js/datos/PreguntaRepositorio.js"></script>
+
+  <!-- Capa de Logica de Negocio -->
+  <script src="js/logica/EvidenciaServicio.js"></script>
+  <script src="js/logica/NotificacionServicio.js"></script>
+  <script src="js/logica/ObservacionServicio.js"></script>
+  <script src="js/logica/RevisionServicio.js"></script>
+  <script src="js/logica/PreguntaServicio.js"></script>
+  <script src="js/logica/InformeServicio.js"></script>
+
+  <!-- Capa de Presentacion -->
+  <script src="js/presentacion/Navegacion.js"></script>
+  <script src="js/presentacion/EvidenciaUI.js"></script>
+  <script src="js/presentacion/NotificacionUI.js"></script>
+  <script src="js/presentacion/ObservacionesUI.js"></script>
+  <script src="js/presentacion/RevisarEvidenciasUI.js"></script>
+  <script src="js/presentacion/SubirPreguntasUI.js"></script>
+  <script src="js/presentacion/InformesUI.js"></script>
+
+  <!-- ====== PUNTO DE ENTRADA - Composicion de capas ====== -->
+  <script>
+    // ---- Capa de Datos: repositorios (arrays dinamicos en memoria) ----
+    const evidenciaRepositorio    = new EvidenciaRepositorio();
+    const notificacionRepositorio = new NotificacionRepositorio();
+    const observacionRepositorio  = new ObservacionRepositorio();
+    const revisionRepositorio     = new RevisionRepositorio();
+    const preguntaRepositorio     = new PreguntaRepositorio();
+
+    // ---- Capa de Logica de Negocio: servicios ----
+    const evidenciaServicio    = new EvidenciaServicio(evidenciaRepositorio);
+    const notificacionServicio = new NotificacionServicio(notificacionRepositorio);
+    const observacionServicio  = new ObservacionServicio(observacionRepositorio, notificacionServicio);
+    const revisionServicio     = new RevisionServicio(revisionRepositorio, evidenciaServicio, notificacionServicio);
+    const preguntaServicio     = new PreguntaServicio(preguntaRepositorio, notificacionServicio);
+    const informeServicio      = new InformeServicio(evidenciaServicio, revisionServicio, observacionServicio, preguntaServicio, notificacionServicio);
+
+    // ---- Capa de Presentacion: controladores de UI ----
+    new EvidenciaUI(evidenciaServicio).inicializar();
+    new NotificacionUI(notificacionServicio).inicializar();
+    new ObservacionesUI(observacionServicio).inicializar();
+    new RevisarEvidenciasUI(revisionServicio, evidenciaServicio).inicializar();
+    new SubirPreguntasUI(preguntaServicio).inicializar();
+    new InformesUI(informeServicio).inicializar();
+  </script>
+
+</body>
+</html>
